@@ -66,8 +66,8 @@ modules:
       - /usr/lib/sdk/openjdk17/installjdk.sh
     sources:
       - type: archive
-        url: https://github.com/Project-Tick/Packaging/releases/download/2.0/meshmc-wrapper-2.0.tar.gz
-        sha256: e0817bc520d3f663e3b905ab6298e3a0fa1fd12499ad3c3bc45550e3c0d780cc
+        url: https://github.com/Project-Tick/Packaging/releases/download/2.1/meshmc-wrapper-2.1.tar.gz
+        sha256: dad02d1eafbe3d52d621c3df772549557ed126b93b1ea3e6ce1927bc8b864297
       # Required for running Minecraft on NVIDIA Optimus systems.
       # Will be integrated directly into the launcher in the future.
       - type: file
