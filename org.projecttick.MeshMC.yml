@@ -43,16 +43,78 @@ modules:
   # /w patch for pipewire
   # upstream appears inactive keeping a local patch for now
   # may consider maintaining a fork if upstream does not move
-  - modules/flite.yml
+  - name: flite
+    config-opts:
+      - --enable-shared
+      - --with-audio=pulseaudio
+    no-parallel-make: true
+    sources:
+      - type: git
+        url: https://github.com/festvox/flite.git
+        tag: v2.2
+        commit: e9e2e37c329dbe98bfeb27a1828ef9a71fa84f88
+      - type: patch
+        path: 0001-Ez-peazy.flite.patch
+
   # This one is helper of Launching Minecraft.
   # wayland related patches applied locally
   # these are minimal and currently not upstreamed
-  - modules/glfw.yml
+  - name: glfw
+    buildsystem: cmake
+    config-opts:  
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DBUILD_SHARED_LIBS:BOOL=ON
+      - -DGLFW_BUILD_WAYLAND:BOOL=ON
+      - -DGLFW_BUILD_DOCS:BOOL=OFF
+    sources:
+      - type: git
+        url: https://github.com/glfw/glfw.git
+        commit: 7b6aead9fb88b3623e3b3725ebb42670cbe4c579 # 3.4
+      - type: patch
+        path: 0001-Wayland-Partially-implement-glfwSetCursorPos.patch
+      - type: patch
+        path: 0002-Wayland-Implement-glfwSetWindowIcon.patch
+      - type: patch
+        path: 0003-proceed-even-though-no-window-icon-support-on-waylan.patch
+
   # This one is need for scanning resolutions from Minecraft.
-  - modules/xrandr.yml
+  - name: xrandr
+    buildsystem: autotools
+    sources:
+      - type: archive
+        url: https://xorg.freedesktop.org/archive/individual/app/xrandr-1.5.4.tar.xz
+        sha256: 2cafccb2aaf2491a4068676117a0d4f90ab307724b96fffc54cd1da953779400
+        x-checker-data:
+          type: anitya
+          project-id: 14957
+          stable-only: true
+          url-template: https://xorg.freedesktop.org/archive/individual/app/xrandr-$version.tar.xz
+
   # This one needs for scanning OpenGL information from Minecraft.
-  - modules/glxinfo.yml
-  - modules/gamemode.yml
+  - name: glxinfo
+    buildsystem: meson
+    config-opts:
+      - --bindir=/app/mesa-demos
+      - -Degl=disabled
+      - -Dglut=disabled
+      - -Dosmesa=disabled
+      - -Dvulkan=disabled
+      - -Dwayland=disabled
+    post-install:
+      - mv -v /app/mesa-demos/glxinfo /app/bin
+    sources:
+      - type: archive
+        url: https://archive.mesa3d.org/demos/mesa-demos-9.0.0.tar.xz
+        sha256: 3046a3d26a7b051af7ebdd257a5f23bfeb160cad6ed952329cdff1e9f1ed496b
+        x-checker-data:
+          type: anitya
+          project-id: 16781
+          stable-only: true
+          url-template: https://archive.mesa3d.org/demos/mesa-demos-$version.tar.xz
+    cleanup:
+      - /share
+    modules:
+      - shared-modules/glu/glu-9.json
 
   # Main program
   - name: meshmc
@@ -61,17 +123,12 @@ modules:
     build-commands:
       - make -j$FLATPAK_BUILDER_N_JOBS PREFIX=/app install
       - mv /app/bin/meshmc /app/bin/meshmcrun
-      - install -Dm755 prime-run /app/bin/prime-run
       - install -Dm755 meshmc /app/bin/meshmc
       - /usr/lib/sdk/openjdk17/installjdk.sh
     sources:
       - type: archive
         url: https://github.com/Project-Tick/Packaging/releases/download/2.2/meshmc-wrapper-2.2.tar.gz
         sha256: 2593d42bd16ec839e000b4137633a78071ed8eb2f8844d31e09cd4016f9c7339
-      # Required for running Minecraft on NVIDIA Optimus systems.
-      # Will be integrated directly into the launcher in the future.
-      - type: file
-        path: prime-run
       # Wrapper script for need discord, mangohud and more.
       - type: file
         path: meshmc
