@@ -1,3 +1,4 @@
 {
-  "only-arches": ["x86_64"]
+  "end-of-life": "MeshMC Qt is no longer supported on Linux. It has been replaced by the GTK variant, which is the successor to the Qt version.",
+  "end-of-life-rebase": "org.gnome.gitlab.msduman.MeshMC"
 }
