@@ -1,6 +1,6 @@
 id: org.projecttick.MeshMC
 runtime: org.kde.Platform
-# TODO: Update here when MeshMC is ported to Qt6
+# The Qt5 variant is the most stable. Let it continue as is; there’s no problem.
 runtime-version: '5.15-25.08'
 sdk: org.kde.Sdk
 sdk-extensions:
@@ -11,23 +11,13 @@ finish-args:
   - --share=ipc
   - --socket=x11
   - --socket=wayland
-    # This one needs for some mods to enable support controllers and more.
   - --device=all
-    # MeshMC needs network access because download Minecraft from Mojang
   - --share=network
-    # Need for voice
   - --socket=pulseaudio
-    # for Discord RPC mods
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
-    # Mod drag&drop
   - --filesystem=xdg-download:ro
-    # FTBApp import
   - --filesystem=~/.ftba:ro
-    # Userspace visibility for manual hugepages configuration
-    # Required for -XX:+UseLargePages
   - --filesystem=/sys/kernel/mm/hugepages:ro
-    # Userspace visibility for transparent hugepages configuration
-    # Required for -XX:+UseTransparentHugePages
   - --filesystem=/sys/kernel/mm/transparent_hugepage:ro
 cleanup:
   - /include
@@ -39,10 +29,6 @@ cleanup:
   - /share/man
 
 modules:
-  # Text to Speech in the game
-  # /w patch for pipewire
-  # upstream appears inactive keeping a local patch for now
-  # may consider maintaining a fork if upstream does not move
   - name: flite
     config-opts:
       - --enable-shared
@@ -55,10 +41,6 @@ modules:
         commit: e9e2e37c329dbe98bfeb27a1828ef9a71fa84f88
       - type: patch
         path: 0001-Ez-peazy.flite.patch
-
-  # This one is helper of Launching Minecraft.
-  # wayland related patches applied locally
-  # these are minimal and currently not upstreamed
   - name: glfw
     buildsystem: cmake
     config-opts:  
@@ -76,8 +58,6 @@ modules:
         path: 0002-Wayland-Implement-glfwSetWindowIcon.patch
       - type: patch
         path: 0003-proceed-even-though-no-window-icon-support-on-waylan.patch
-
-  # This one is need for scanning resolutions from Minecraft.
   - name: xrandr
     buildsystem: autotools
     sources:
@@ -89,8 +69,6 @@ modules:
           project-id: 14957
           stable-only: true
           url-template: https://xorg.freedesktop.org/archive/individual/app/xrandr-$version.tar.xz
-
-  # This one needs for scanning OpenGL information from Minecraft.
   - name: glxinfo
     buildsystem: meson
     config-opts:
@@ -115,8 +93,6 @@ modules:
       - /share
     modules:
       - shared-modules/glu/glu-9.json
-
-  # Main program
   - name: meshmc
     buildsystem: simple
     builddir: true
@@ -127,8 +103,12 @@ modules:
       - /usr/lib/sdk/openjdk17/installjdk.sh
     sources:
       - type: archive
-        url: https://github.com/Project-Tick/Packaging/releases/download/2.2/meshmc-wrapper-2.2.tar.gz
-        sha256: 2593d42bd16ec839e000b4137633a78071ed8eb2f8844d31e09cd4016f9c7339
-      # Wrapper script for need discord, mangohud and more.
+        url: https://gitlab.com/project-tick/infrastructure/projects/meshmc/packaging/-/releases/2.3/downloads/meshmc-wrapper-2.3.tar.gz
+        sha256: 587f0da444971434fe1d875ee830f934f5576055dbf308c27c6e63da8baf6507
+        x-checker-data:
+          type: json
+          url: https://gitlab.com/api/v4/projects/project-tick%2Finfrastructure%2Fprojects%2Fmeshmc%2Fpackaging/releases/permalink/latest
+          version-query: .tag_name
+          url-query: '.assets.links[] | select(.name == "meshmc-wrapper-" + $version + ".tar.gz") | .direct_asset_url'
       - type: file
         path: meshmc
