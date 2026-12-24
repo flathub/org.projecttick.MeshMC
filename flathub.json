@@ -1,4 +1,4 @@
 {
-  "//": "Since we run flatpak-external-data-checker ourselves to allow checking both branches (see .github/workflows/update.yaml), we need to disable the default of running on its own on 'master'",
-  "disable-external-data-checker": true
+  "end-of-life": "MeshMC Qt is no longer supported on Linux. It has been replaced by the GTK variant, which is the successor to the Qt version.",
+  "end-of-life-rebase": "org.gnome.gitlab.msduman.MeshMC"
 }
